@@ -64,7 +64,12 @@ class _DemoPageState extends State<DemoPage> {
   Widget build(BuildContext context) {
     if (widget.slug == null || !slugToDemoMap.containsKey(widget.slug)) {
       // Return to root if invalid slug.
-      Navigator.of(context).pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      });
+      return const SizedBox.shrink();
     }
     return ScaffoldMessenger(
         child: GalleryDemoPage(
@@ -95,7 +100,7 @@ class _GalleryDemoPageState extends State<GalleryDemoPage>
 
   bool? _isDesktop;
   bool _showFeatureHighlight = true;
-  late int _demoViewedCount;
+  int _demoViewedCount = 0;
 
   late AnimationController _codeBackgroundColorController;
 
@@ -134,12 +139,30 @@ class _GalleryDemoPageState extends State<GalleryDemoPage>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    SharedPreferences.getInstance().then((preferences) {
+    _loadDemoViewedCount();
+  }
+
+  Future<void> _loadDemoViewedCount() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final demoViewedCount = preferences.getInt(_demoViewedCountKey) ?? 0;
+      await preferences.setInt(_demoViewedCountKey, demoViewedCount + 1);
+      if (!mounted) {
+        return;
+      }
       setState(() {
-        _demoViewedCount = preferences.getInt(_demoViewedCountKey) ?? 0;
-        preferences.setInt(_demoViewedCountKey, _demoViewedCount + 1);
+        _demoViewedCount = demoViewedCount;
       });
-    });
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'gallery',
+          context: ErrorDescription('while loading the demo viewed count'),
+        ),
+      );
+    }
   }
 
   @override
@@ -189,27 +212,47 @@ class _GalleryDemoPageState extends State<GalleryDemoPage>
     });
   }
 
-  Future<void> _showDocumentation(BuildContext context) async {
+  Future<void> _showDocumentation() async {
     final url = _currentConfig.documentationUrl;
 
-    if (await canLaunchUrlString(url)) {
-      await launchUrlString(url);
-    } else if (mounted) {
-      await showDialog<void>(
-        context: context,
-        builder: (context) {
-          return SimpleDialog(
-            title: Text(GalleryLocalizations.of(context)!.demoInvalidURL),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(url),
-              ),
-            ],
-          );
-        },
+    try {
+      if (!await canLaunchUrlString(url)) {
+        throw StateError('Could not launch $url');
+      }
+      if (!await launchUrlString(url)) {
+        throw StateError('Could not launch $url');
+      }
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'gallery',
+          context: ErrorDescription('while launching documentation URL'),
+        ),
       );
+      await _showInvalidUrlDialog(url);
     }
+  }
+
+  Future<void> _showInvalidUrlDialog(String url) async {
+    if (!mounted) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return SimpleDialog(
+          title: Text(GalleryLocalizations.of(context)!.demoInvalidURL),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(url),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _resolveState(BuildContext context) {
@@ -308,7 +351,7 @@ class _GalleryDemoPageState extends State<GalleryDemoPage>
           icon: const Icon(Icons.library_books),
           tooltip: localizations.demoDocumentationTooltip,
           color: iconColor,
-          onPressed: () => _showDocumentation(context),
+          onPressed: _showDocumentation,
         ),
         if (isDesktop)
           IconButton(
@@ -829,9 +872,17 @@ class CodeDisplayPage extends StatelessWidget {
               ),
             ),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: plainTextCode))
-                  .then(showSnackBarOnCopySuccess)
-                  .catchError(showSnackBarOnCopyFailure);
+              try {
+                await Clipboard.setData(ClipboardData(text: plainTextCode));
+              } catch (exception) {
+                if (context.mounted) {
+                  showSnackBarOnCopyFailure(exception);
+                }
+                return;
+              }
+              if (context.mounted) {
+                showSnackBarOnCopySuccess(null);
+              }
             },
             child: Text(
               GalleryLocalizations.of(context)!.demoCodeViewerCopyAll,

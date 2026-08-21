@@ -5,8 +5,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/gallery_localizations.dart';
+import 'package:gallery/utils/url_launcher_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 void showAboutDialog({
   required BuildContext context,
@@ -77,9 +77,7 @@ class _AboutDialog extends StatelessWidget {
                       ..onTap = () async {
                         final url =
                             Uri.parse('https://github.com/flutter/gallery/');
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url);
-                        }
+                        await launchUrlWithErrorHandling(context, url);
                       },
                   ),
                   TextSpan(

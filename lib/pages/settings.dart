@@ -14,7 +14,7 @@ import 'package:gallery/layout/adaptive.dart';
 import 'package:gallery/pages/about.dart' as about;
 import 'package:gallery/pages/home.dart';
 import 'package:gallery/pages/settings_list_item.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:gallery/utils/url_launcher_utils.dart';
 
 enum _ExpandableSetting {
   textScale,
@@ -339,9 +339,7 @@ class SettingsFeedback extends StatelessWidget {
       onTap: () async {
         final url =
             Uri.parse('https://github.com/flutter/gallery/issues/new/choose/');
-        if (await canLaunchUrl(url)) {
-          await launchUrl(url);
-        }
+        await launchUrlWithErrorHandling(context, url);
       },
     );
   }

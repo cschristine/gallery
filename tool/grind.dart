@@ -41,4 +41,10 @@ Future<void> _runProcess(String executable, List<String> arguments) async {
   final result = await Process.run(executable, arguments);
   stdout.write(result.stdout);
   stderr.write(result.stderr);
+  if (result.exitCode != 0) {
+    fail(
+      'Command "$executable ${arguments.join(' ')}" failed with exit code '
+      '${result.exitCode}.',
+    );
+  }
 }

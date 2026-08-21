@@ -25,7 +25,7 @@ import 'package:gallery/studies/reply/routes.dart' as reply_routes;
 import 'package:gallery/studies/shrine/colors.dart';
 import 'package:gallery/studies/shrine/routes.dart' as shrine_routes;
 import 'package:gallery/studies/starter/routes.dart' as starter_app_routes;
-import 'package:url_launcher/url_launcher.dart';
+import 'package:gallery/utils/url_launcher_utils.dart';
 
 const _horizontalPadding = 32.0;
 const _carouselItemMargin = 8.0;
@@ -195,9 +195,7 @@ class HomePage extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () async {
                         final url = Uri.parse('https://flutter.dev');
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url);
-                        }
+                        await launchUrlWithErrorHandling(context, url);
                       },
                       child: FadeInImagePlaceholder(
                         image: Theme.of(context).colorScheme.brightness ==
