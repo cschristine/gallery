@@ -23,9 +23,15 @@
   <!-- Renderer specifier -->
   <script>
     let searchParams = new URLSearchParams(window.location.search);
+    const supportedRenderers = ['html', 'canvaskit', 'auto'];
     if (searchParams.has('renderer')) {
-      window.flutterWebRenderer = searchParams.get('renderer');
-      console.log(searchParams.get('renderer') + ' renderer requested in the URL');
+      const requestedRenderer = searchParams.get('renderer');
+      if (supportedRenderers.includes(requestedRenderer)) {
+        window.flutterWebRenderer = requestedRenderer;
+        console.log(requestedRenderer + ' renderer requested in the URL');
+      } else {
+        console.warn('Ignoring unsupported renderer requested in the URL');
+      }
     }
     // The value below is injected by flutter build, do not touch.
     var serviceWorkerVersion = null;
@@ -149,7 +155,7 @@
   <script>
     function _setCookie(name, value) {
       const expires = "; expires=2147483647"; // ~2038 i.e. until user clears cookies
-      document.cookie = name + "=" + (value || "") + expires + "; SameSite=Strict";
+      document.cookie = name + "=" + (value || "") + expires + "; path=/; SameSite=Strict; Secure";
     }
 
     function _getCookie(name) {
