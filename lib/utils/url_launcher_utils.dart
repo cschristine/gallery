@@ -12,7 +12,7 @@ Future<void> launchUrlWithErrorHandling(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final String invalidUrlMessage =
-      GalleryLocalizations.of(context).demoInvalidURL;
+      GalleryLocalizations.of(context)!.demoInvalidURL;
   Object? error;
   StackTrace? stackTrace;
 

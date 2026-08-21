@@ -834,7 +834,7 @@ class CodeDisplayPage extends StatelessWidget {
     final richTextCode = code(context);
     final plainTextCode = richTextCode.toPlainText();
 
-    void showSnackBarOnCopySuccess(dynamic result) {
+    void showSnackBarOnCopySuccess() {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -881,7 +881,7 @@ class CodeDisplayPage extends StatelessWidget {
                 return;
               }
               if (context.mounted) {
-                showSnackBarOnCopySuccess(null);
+                showSnackBarOnCopySuccess();
               }
             },
             child: Text(
