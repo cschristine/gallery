@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gallery/studies/reply/model/email_store.dart';
+import 'package:gallery/studies/reply/page_shell.dart';
 import 'package:provider/provider.dart';
 
 class ComposePage extends StatelessWidget {
@@ -21,48 +22,37 @@ class ComposePage extends StatelessWidget {
       recipientAvatar = currentEmail.avatar;
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: double.infinity,
-          child: Material(
-            color: Theme.of(context).cardColor,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _SubjectRow(
-                    subject: subject,
-                  ),
-                  const _SectionDivider(),
-                  _SenderAddressRow(
-                    senderEmail: senderEmail,
-                  ),
-                  const _SectionDivider(),
-                  _RecipientsRow(
-                    recipients: recipient,
-                    avatar: recipientAvatar,
-                  ),
-                  const _SectionDivider(),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: TextField(
-                      minLines: 6,
-                      maxLines: 20,
-                      decoration: const InputDecoration.collapsed(
-                        hintText: 'New Message...',
-                      ),
-                      autofocus: false,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
+    return ReplyPageShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SubjectRow(
+            subject: subject,
+          ),
+          const _SectionDivider(),
+          _SenderAddressRow(
+            senderEmail: senderEmail,
+          ),
+          const _SectionDivider(),
+          _RecipientsRow(
+            recipients: recipient,
+            avatar: recipientAvatar,
+          ),
+          const _SectionDivider(),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              minLines: 6,
+              maxLines: 20,
+              decoration: const InputDecoration.collapsed(
+                hintText: 'New Message...',
               ),
+              autofocus: false,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-        ),
+        ],
       ),
     );
   }

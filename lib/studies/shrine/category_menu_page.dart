@@ -105,8 +105,7 @@ class CategoryMenuPage extends StatelessWidget {
         );
 
     if (isDesktop) {
-      return AnimatedBuilder(
-        animation: PageStatus.of(context)!.cartController,
+      return PageStatusBuilder(
         builder: (context, child) => ExcludeSemantics(
           excluding: !menuPageIsVisible(context),
           child: Material(
@@ -165,46 +164,43 @@ class CategoryMenuPage extends StatelessWidget {
         ),
       );
     } else {
-      return AnimatedBuilder(
-        animation: PageStatus.of(context)!.cartController,
-        builder: (context, child) => AnimatedBuilder(
-          animation: PageStatus.of(context)!.menuController,
-          builder: (context, child) => ExcludeSemantics(
-            excluding: !menuPageIsVisible(context),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.only(top: 40),
-                color: shrinePink100,
-                child: ListView(
-                  children: [
-                    for (final category in categories)
-                      _buildCategory(category, context),
-                    Center(
-                      child: _divider(context: context),
-                    ),
-                    Semantics(
-                      button: true,
-                      enabled: true,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            if (onCategoryTap != null) {
-                              onCategoryTap!();
-                            }
-                            Navigator.of(context)
-                                .restorablePushNamed(ShrineApp.loginRoute);
-                          },
-                          child: _buttonText(
-                            GalleryLocalizations.of(context)!
-                                .shrineLogoutButtonCaption,
-                            logoutTextStyle,
-                          ),
+      return PageStatusBuilder(
+        listenToMenu: true,
+        builder: (context, child) => ExcludeSemantics(
+          excluding: !menuPageIsVisible(context),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.only(top: 40),
+              color: shrinePink100,
+              child: ListView(
+                children: [
+                  for (final category in categories)
+                    _buildCategory(category, context),
+                  Center(
+                    child: _divider(context: context),
+                  ),
+                  Semantics(
+                    button: true,
+                    enabled: true,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          if (onCategoryTap != null) {
+                            onCategoryTap!();
+                          }
+                          Navigator.of(context)
+                              .restorablePushNamed(ShrineApp.loginRoute);
+                        },
+                        child: _buttonText(
+                          GalleryLocalizations.of(context)!
+                              .shrineLogoutButtonCaption,
+                          logoutTextStyle,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

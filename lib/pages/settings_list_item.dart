@@ -5,6 +5,7 @@
 import 'dart:collection';
 
 import 'package:flutter/material.dart';
+import 'package:gallery/pages/expandable_section.dart';
 
 // Common constants between SlowMotionSetting and SettingsListItem.
 final settingItemBorderRadius = BorderRadius.circular(10);
@@ -102,8 +103,6 @@ class SettingsListItem<T> extends StatefulWidget {
 
 class _SettingsListItemState<T> extends State<SettingsListItem<T?>>
     with SingleTickerProviderStateMixin {
-  static final Animatable<double> _easeInTween =
-      CurveTween(curve: Curves.easeIn);
   static const _expandDuration = Duration(milliseconds: 150);
   late AnimationController _controller;
   late Animation<double> _childrenHeightFactor;
@@ -122,7 +121,7 @@ class _SettingsListItemState<T> extends State<SettingsListItem<T?>>
   void initState() {
     super.initState();
     _controller = AnimationController(duration: _expandDuration, vsync: this);
-    _childrenHeightFactor = _controller.drive(_easeInTween);
+    _childrenHeightFactor = _controller.drive(easeInTween);
     _headerChevronRotation =
         Tween<double>(begin: 0, end: 0.5).animate(_controller);
     _headerMargin = EdgeInsetsGeometryTween(
@@ -171,29 +170,20 @@ class _SettingsListItemState<T> extends State<SettingsListItem<T?>>
   }
 
   Widget _buildHeaderWithChildren(BuildContext context, Widget? child) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _CategoryHeader(
-          margin: _headerMargin.value,
-          padding: _headerPadding.value,
-          borderRadius: _headerBorderRadius.value!,
-          subtitleHeight: _headerSubtitleHeight,
-          chevronRotation: _headerChevronRotation,
-          title: widget.title,
-          subtitle: widget.optionsMap[widget.selectedOption]?.title ?? '',
-          onTap: () => widget.onTapSetting(),
-        ),
-        Padding(
-          padding: _childrenPadding.value,
-          child: ClipRect(
-            child: Align(
-              heightFactor: _childrenHeightFactor.value,
-              child: child,
-            ),
-          ),
-        ),
-      ],
+    return ExpandableSection(
+      header: _CategoryHeader(
+        margin: _headerMargin.value,
+        padding: _headerPadding.value,
+        borderRadius: _headerBorderRadius.value!,
+        subtitleHeight: _headerSubtitleHeight,
+        chevronRotation: _headerChevronRotation,
+        title: widget.title,
+        subtitle: widget.optionsMap[widget.selectedOption]?.title ?? '',
+        onTap: () => widget.onTapSetting(),
+      ),
+      childrenPadding: _childrenPadding.value,
+      heightFactor: _childrenHeightFactor.value,
+      child: child,
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:flutter_gen/gen_l10n/gallery_localizations.dart';
 import 'package:gallery/data/demos.dart';
 import 'package:gallery/layout/adaptive.dart';
 import 'package:gallery/pages/demo.dart';
+import 'package:gallery/pages/expandable_section.dart';
 
 typedef CategoryHeaderTapCallback = Function(bool shouldOpenList);
 
@@ -34,8 +35,6 @@ class CategoryListItem extends StatefulWidget {
 
 class _CategoryListItemState extends State<CategoryListItem>
     with SingleTickerProviderStateMixin {
-  static final Animatable<double> _easeInTween =
-      CurveTween(curve: Curves.easeIn);
   static const _expandDuration = Duration(milliseconds: 200);
   late AnimationController _controller;
   late Animation<double> _childrenHeightFactor;
@@ -55,8 +54,8 @@ class _CategoryListItemState extends State<CategoryListItem>
       setState(() {});
     });
 
-    _childrenHeightFactor = _controller.drive(_easeInTween);
-    _headerChevronOpacity = _controller.drive(_easeInTween);
+    _childrenHeightFactor = _controller.drive(easeInTween);
+    _headerChevronOpacity = _controller.drive(easeInTween);
     _headerHeight = Tween<double>(
       begin: 80,
       end: 96,
@@ -115,29 +114,20 @@ class _CategoryListItemState extends State<CategoryListItem>
   }
 
   Widget _buildHeaderWithChildren(BuildContext context, Widget? child) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _CategoryHeader(
-          margin: _headerMargin.value,
-          imagePadding: _headerImagePadding.value,
-          borderRadius: _headerBorderRadius.value!,
-          height: _headerHeight.value,
-          chevronOpacity: _headerChevronOpacity.value,
-          imageString: widget.imageString,
-          category: widget.category,
-          onTap: _handleTap,
-        ),
-        Padding(
-          padding: _childrenPadding.value,
-          child: ClipRect(
-            child: Align(
-              heightFactor: _childrenHeightFactor.value,
-              child: child,
-            ),
-          ),
-        ),
-      ],
+    return ExpandableSection(
+      header: _CategoryHeader(
+        margin: _headerMargin.value,
+        imagePadding: _headerImagePadding.value,
+        borderRadius: _headerBorderRadius.value!,
+        height: _headerHeight.value,
+        chevronOpacity: _headerChevronOpacity.value,
+        imageString: widget.imageString,
+        category: widget.category,
+        onTap: _handleTap,
+      ),
+      childrenPadding: _childrenPadding.value,
+      heightFactor: _childrenHeightFactor.value,
+      child: child,
     );
   }
 

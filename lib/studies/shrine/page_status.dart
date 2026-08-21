@@ -48,3 +48,37 @@ AnimationController _cartControllerOf(BuildContext context) {
 AnimationController _menuControllerOf(BuildContext context) {
   return PageStatus.of(context)!.menuController;
 }
+
+/// Rebuilds when the Shrine cart or menu animation changes.
+class PageStatusBuilder extends StatelessWidget {
+  const PageStatusBuilder({
+    super.key,
+    required this.builder,
+    this.listenToMenu = false,
+    this.child,
+  });
+
+  final TransitionBuilder builder;
+
+  /// Whether to also listen for changes to the menu animation.
+  final bool listenToMenu;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _cartControllerOf(context),
+      builder: (context, child) {
+        if (!listenToMenu) {
+          return builder(context, child);
+        }
+        return AnimatedBuilder(
+          animation: _menuControllerOf(context),
+          builder: builder,
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+}
