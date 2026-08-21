@@ -305,16 +305,13 @@ class _BackdropState extends State<Backdrop>
           rect: _layerAnimation,
           child: ExcludeSemantics(
             excluding: !_frontLayerVisible,
-            child: AnimatedBuilder(
-              animation: PageStatus.of(context)!.cartController,
-              builder: (context, child) => AnimatedBuilder(
-                animation: PageStatus.of(context)!.menuController,
-                builder: (context, child) => _FrontLayer(
-                  onTap: menuPageIsVisible(context)
-                      ? _toggleBackdropLayerVisibility
-                      : null,
-                  child: widget.frontLayer,
-                ),
+            child: PageStatusBuilder(
+              listenToMenu: true,
+              builder: (context, child) => _FrontLayer(
+                onTap: menuPageIsVisible(context)
+                    ? _toggleBackdropLayerVisibility
+                    : null,
+                child: widget.frontLayer,
               ),
             ),
           ),
@@ -349,8 +346,7 @@ class _BackdropState extends State<Backdrop>
         ),
       ],
     );
-    return AnimatedBuilder(
-      animation: PageStatus.of(context)!.cartController,
+    return PageStatusBuilder(
       builder: (context, child) => ExcludeSemantics(
         excluding: cartPageIsVisible(context),
         child: Scaffold(

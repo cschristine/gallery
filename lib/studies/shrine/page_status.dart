@@ -48,3 +48,34 @@ AnimationController _cartControllerOf(BuildContext context) {
 AnimationController _menuControllerOf(BuildContext context) {
   return PageStatus.of(context)!.menuController;
 }
+
+class PageStatusBuilder extends StatelessWidget {
+  const PageStatusBuilder({
+    super.key,
+    required this.builder,
+    this.listenToMenu = false,
+    this.child,
+  });
+
+  final TransitionBuilder builder;
+  final bool listenToMenu;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _cartControllerOf(context),
+      builder: (context, child) {
+        if (!listenToMenu) {
+          return builder(context, child);
+        }
+        return AnimatedBuilder(
+          animation: _menuControllerOf(context),
+          builder: builder,
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+}

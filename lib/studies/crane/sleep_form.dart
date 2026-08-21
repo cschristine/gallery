@@ -3,10 +3,8 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/gallery_localizations.dart';
-
 import 'package:gallery/studies/crane/backlayer.dart';
-import 'package:gallery/studies/crane/header_form.dart';
+import 'package:gallery/studies/crane/crane_form.dart';
 
 class SleepForm extends BackLayerItem {
   const SleepForm({super.key}) : super(index: 1);
@@ -15,54 +13,23 @@ class SleepForm extends BackLayerItem {
   State<SleepForm> createState() => _SleepFormState();
 }
 
-class _SleepFormState extends State<SleepForm> with RestorationMixin {
-  final travelerController = RestorableTextEditingController();
-  final dateController = RestorableTextEditingController();
-  final locationController = RestorableTextEditingController();
-
+class _SleepFormState extends CraneFormState<SleepForm> {
   @override
   String get restorationId => 'sleep_form';
 
   @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(travelerController, 'diner_controller');
-    registerForRestoration(dateController, 'date_controller');
-    registerForRestoration(locationController, 'time_controller');
-  }
-
-  @override
-  void dispose() {
-    travelerController.dispose();
-    dateController.dispose();
-    locationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = GalleryLocalizations.of(context)!;
-
-    return HeaderForm(
-      fields: <HeaderFormField>[
-        HeaderFormField(
-          index: 0,
+  List<CraneFormField> get fields => [
+        CraneFormField(
           iconData: Icons.person,
-          title: localizations.craneFormTravelers,
-          textController: travelerController.value,
+          title: (localizations) => localizations.craneFormTravelers,
         ),
-        HeaderFormField(
-          index: 1,
+        CraneFormField(
           iconData: Icons.date_range,
-          title: localizations.craneFormDates,
-          textController: dateController.value,
+          title: (localizations) => localizations.craneFormDates,
         ),
-        HeaderFormField(
-          index: 2,
+        CraneFormField(
           iconData: Icons.hotel,
-          title: localizations.craneFormLocation,
-          textController: locationController.value,
+          title: (localizations) => localizations.craneFormLocation,
         ),
-      ],
-    );
-  }
+      ];
 }

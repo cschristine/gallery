@@ -136,28 +136,25 @@ class MobileAsymmetricView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: PageStatus.of(context)!.cartController,
-      builder: (context, child) => AnimatedBuilder(
-        animation: PageStatus.of(context)!.menuController,
-        builder: (context, child) => ExcludeSemantics(
-          excluding: !productPageIsVisible(context),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return ListView(
-                restorationId: 'product_page_list_view',
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  0,
-                  _topPadding,
-                  16,
-                  _bottomPadding,
-                ),
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: _buildColumns(context, constraints),
-              );
-            },
-          ),
+    return PageStatusBuilder(
+      listenToMenu: true,
+      builder: (context, child) => ExcludeSemantics(
+        excluding: !productPageIsVisible(context),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return ListView(
+              restorationId: 'product_page_list_view',
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                0,
+                _topPadding,
+                16,
+                _bottomPadding,
+              ),
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: _buildColumns(context, constraints),
+            );
+          },
         ),
       ),
     );
@@ -209,8 +206,7 @@ class DesktopAsymmetricView extends StatelessWidget {
 
     final columnCount = min(idealColumnCount, max(products.length, 1));
 
-    return AnimatedBuilder(
-      animation: PageStatus.of(context)!.cartController,
+    return PageStatusBuilder(
       builder: (context, child) => ExcludeSemantics(
         excluding: !productPageIsVisible(context),
         child: DesktopColumns(

@@ -3,10 +3,8 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
-
-import 'package:flutter_gen/gen_l10n/gallery_localizations.dart';
 import 'package:gallery/studies/crane/backlayer.dart';
-import 'package:gallery/studies/crane/header_form.dart';
+import 'package:gallery/studies/crane/crane_form.dart';
 
 class EatForm extends BackLayerItem {
   const EatForm({super.key}) : super(index: 2);
@@ -15,62 +13,27 @@ class EatForm extends BackLayerItem {
   State<EatForm> createState() => _EatFormState();
 }
 
-class _EatFormState extends State<EatForm> with RestorationMixin {
-  final dinerController = RestorableTextEditingController();
-  final dateController = RestorableTextEditingController();
-  final timeController = RestorableTextEditingController();
-  final locationController = RestorableTextEditingController();
-
+class _EatFormState extends CraneFormState<EatForm> {
   @override
   String get restorationId => 'eat_form';
 
   @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(dinerController, 'diner_controller');
-    registerForRestoration(dateController, 'date_controller');
-    registerForRestoration(timeController, 'time_controller');
-    registerForRestoration(locationController, 'location_controller');
-  }
-
-  @override
-  void dispose() {
-    dinerController.dispose();
-    dateController.dispose();
-    timeController.dispose();
-    locationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = GalleryLocalizations.of(context)!;
-    return HeaderForm(
-      fields: <HeaderFormField>[
-        HeaderFormField(
-          index: 0,
+  List<CraneFormField> get fields => [
+        CraneFormField(
           iconData: Icons.person,
-          title: localizations.craneFormDiners,
-          textController: dinerController.value,
+          title: (localizations) => localizations.craneFormDiners,
         ),
-        HeaderFormField(
-          index: 1,
+        CraneFormField(
           iconData: Icons.date_range,
-          title: localizations.craneFormDate,
-          textController: dateController.value,
+          title: (localizations) => localizations.craneFormDate,
         ),
-        HeaderFormField(
-          index: 2,
+        CraneFormField(
           iconData: Icons.access_time,
-          title: localizations.craneFormTime,
-          textController: timeController.value,
+          title: (localizations) => localizations.craneFormTime,
         ),
-        HeaderFormField(
-          index: 3,
+        CraneFormField(
           iconData: Icons.restaurant_menu,
-          title: localizations.craneFormLocation,
-          textController: locationController.value,
+          title: (localizations) => localizations.craneFormLocation,
         ),
-      ],
-    );
-  }
+      ];
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gallery/studies/reply/model/email_model.dart';
 import 'package:gallery/studies/reply/model/email_store.dart';
+import 'package:gallery/studies/reply/page_shell.dart';
 import 'package:gallery/studies/reply/profile_avatar.dart';
 import 'package:provider/provider.dart';
 
@@ -16,35 +17,24 @@ class MailViewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: double.infinity,
-          child: Material(
-            color: Theme.of(context).cardColor,
-            child: SingleChildScrollView(
-              padding: const EdgeInsetsDirectional.only(
-                top: 42,
-                start: 20,
-                end: 20,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _MailViewHeader(email: email),
-                  const SizedBox(height: 32),
-                  _MailViewBody(message: email.message),
-                  if (email.containsPictures) ...[
-                    const SizedBox(height: 28),
-                    const _PictureGrid(),
-                  ],
-                  const SizedBox(height: kToolbarHeight),
-                ],
-              ),
-            ),
-          ),
-        ),
+    return ReplyPageShell(
+      scrollPadding: const EdgeInsetsDirectional.only(
+        top: 42,
+        start: 20,
+        end: 20,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _MailViewHeader(email: email),
+          const SizedBox(height: 32),
+          _MailViewBody(message: email.message),
+          if (email.containsPictures) ...[
+            const SizedBox(height: 28),
+            const _PictureGrid(),
+          ],
+          const SizedBox(height: kToolbarHeight),
+        ],
       ),
     );
   }
