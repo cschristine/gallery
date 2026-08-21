@@ -7,6 +7,7 @@ import 'package:flutter_gen/gen_l10n/gallery_localizations.dart';
 import 'package:gallery/studies/crane/backlayer.dart';
 import 'package:gallery/studies/crane/header_form.dart';
 
+/// Describes a field in a Crane form.
 class CraneFormField {
   const CraneFormField({
     required this.iconData,
@@ -17,6 +18,7 @@ class CraneFormField {
   final String Function(GalleryLocalizations) title;
 }
 
+/// Provides shared state restoration and rendering for a Crane form.
 abstract class CraneFormState<T extends BackLayerItem> extends State<T>
     with RestorationMixin {
   static const _controllerIds = <String>[

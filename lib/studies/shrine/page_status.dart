@@ -49,6 +49,7 @@ AnimationController _menuControllerOf(BuildContext context) {
   return PageStatus.of(context)!.menuController;
 }
 
+/// Rebuilds when the Shrine cart or menu animation changes.
 class PageStatusBuilder extends StatelessWidget {
   const PageStatusBuilder({
     super.key,
@@ -58,6 +59,8 @@ class PageStatusBuilder extends StatelessWidget {
   });
 
   final TransitionBuilder builder;
+
+  /// Whether to also listen for changes to the menu animation.
   final bool listenToMenu;
   final Widget? child;
 

@@ -4,8 +4,10 @@
 
 import 'package:flutter/material.dart';
 
+/// The shared ease-in curve for expandable sections.
 final Animatable<double> easeInTween = CurveTween(curve: Curves.easeIn);
 
+/// Displays a header and its expanding or collapsing child.
 class ExpandableSection extends StatelessWidget {
   const ExpandableSection({
     super.key,

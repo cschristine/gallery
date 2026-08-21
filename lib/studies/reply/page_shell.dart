@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+/// Provides the shared shell for Reply pages.
 class ReplyPageShell extends StatelessWidget {
   const ReplyPageShell({
     super.key,
