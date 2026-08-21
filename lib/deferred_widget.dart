@@ -29,9 +29,20 @@ class DeferredWidget extends StatefulWidget {
 
   static Future<void> preload(LibraryLoader loader) {
     if (!_moduleLoaders.containsKey(loader)) {
-      _moduleLoaders[loader] = loader().then((dynamic _) {
+      final load = loader().then((dynamic _) {
         _loadedModules.add(loader);
       });
+      _moduleLoaders[loader] = load;
+      void evictFailedLoader(Object error, StackTrace stackTrace) {
+        if (identical(_moduleLoaders[loader], load)) {
+          _moduleLoaders.remove(loader);
+        }
+      }
+
+      load.then<void>(
+        (_) {},
+        onError: evictFailedLoader,
+      );
     }
     return _moduleLoaders[loader]!;
   }
@@ -45,18 +56,41 @@ class _DeferredWidgetState extends State<DeferredWidget> {
 
   Widget? _loadedChild;
   DeferredWidgetBuilder? _loadedCreator;
+  Object? _loadError;
 
   @override
   void initState() {
+    super.initState();
+
     /// If module was already loaded immediately create widget instead of
     /// waiting for future or zone turn.
     if (DeferredWidget._loadedModules.contains(widget.libraryLoader)) {
       _onLibraryLoaded();
     } else {
-      DeferredWidget.preload(widget.libraryLoader)
-          .then((dynamic _) => _onLibraryLoaded());
+      void onLoadError(Object error, StackTrace stackTrace) {
+        if (mounted) {
+          setState(() {
+            _loadError = error;
+          });
+        }
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'deferred widget',
+            context: ErrorDescription(
+              'while loading a deferred library',
+            ),
+          ),
+        );
+      }
+
+      DeferredWidget.preload(widget.libraryLoader).then((_) {
+        if (mounted) {
+          _onLibraryLoaded();
+        }
+      }, onError: onLoadError);
     }
-    super.initState();
   }
 
   void _onLibraryLoaded() {
@@ -68,6 +102,12 @@ class _DeferredWidgetState extends State<DeferredWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loadError != null) {
+      return const Center(
+        child: Text('Unable to load this widget.'),
+      );
+    }
+
     /// If closure to create widget changed, create new instance, otherwise
     /// treat as const Widget.
     if (_loadedCreator != widget.createWidget && _loadedCreator != null) {

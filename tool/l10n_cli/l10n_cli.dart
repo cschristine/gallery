@@ -50,20 +50,42 @@ Future<void> arbToXml({
   String xmlPath = _englishXmlPath,
   bool isDryRun = false,
 }) async {
-  final output = isDryRun ? stdout : File(xmlPath).openWrite();
   final outputXml = await generateXmlFromArb(arbPath);
-  output.write(outputXml);
-  await output.close();
+  if (isDryRun) {
+    stdout.write(outputXml);
+    return;
+  }
+
+  final output = File(xmlPath).openWrite();
+  try {
+    output.write(outputXml);
+  } finally {
+    await output.close();
+  }
 }
 
 Future<String> generateXmlFromArb([String arbPath = _englishArbPath]) async {
   final inputArb = File(arbPath);
-  final bundle =
-      jsonDecode(await inputArb.readAsString()) as Map<String, dynamic>;
+  if (!await inputArb.exists()) {
+    throw FileSystemException('ARB file does not exist', arbPath);
+  }
+
+  final Object? decoded = jsonDecode(await inputArb.readAsString());
+  if (decoded is! Map<String, dynamic>) {
+    throw FormatException(
+      'Expected ARB file "$arbPath" to contain a JSON object.',
+    );
+  }
+  final bundle = decoded;
 
   String translationFor(String key) {
-    assert(bundle[key] != null);
-    return _escapeXml(bundle[key] as String);
+    final Object? translation = bundle[key];
+    if (translation is! String) {
+      throw FormatException(
+        'Expected ARB key "$key" in "$arbPath" to contain a string.',
+      );
+    }
+    return _escapeXml(translation);
   }
 
   final xml = StringBuffer(_xmlHeader);
